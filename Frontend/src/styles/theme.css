@@ -1,0 +1,39 @@
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --color-background: #f6f7f1;
+  --color-surface: #ffffff;
+  --color-primary: #527a59;
+  --color-primary-hover: #416548;
+  --color-text: #26342b;
+  --color-text-secondary: #788477;
+  --color-border: #e4e9df;
+  --color-soft-green: #dce7d8;
+}
+
+.dark {
+  --color-background: #17241d;
+  --color-surface: #223128;
+  --color-primary: #8cb58f;
+  --color-primary-hover: #a0c49f;
+  --color-text: #edf2ea;
+  --color-text-secondary: #a0ada0;
+  --color-border: #354439;
+  --color-soft-green: #2b3a30;
+}
+
+@theme inline {
+  --color-background: var(--color-background);
+  --color-surface: var(--color-surface);
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-text: var(--color-text);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-border: var(--color-border);
+  --color-soft-green: var(--color-soft-green);
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 12px;
+  --radius-control: 8px;
+}
