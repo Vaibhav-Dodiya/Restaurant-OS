@@ -9,7 +9,13 @@ import { TextField } from "@/components/ui/TextField";
 
 import { useAvailableRoles, useCreateStaff, useUpdateStaff } from "../hooks/useStaff";
 import type { StaffMember } from "../types/staff.types";
-import { staffFormSchema, type StaffFormValues } from "../validation/staffSchema";
+import {
+  combinePhoneValue,
+  DEFAULT_COUNTRY_CODE,
+  splitPhoneValue,
+  staffFormSchema,
+  type StaffFormValues,
+} from "../validation/staffSchema";
 
 type StaffFormModalProps = {
   open: boolean;
@@ -32,17 +38,27 @@ export const StaffFormModal = ({ open, onClose, staff }: StaffFormModalProps) =>
     formState: { errors, isSubmitting },
   } = useForm<StaffFormValues>({
     resolver: zodResolver(staffFormSchema),
-    defaultValues: { name: "", email: "", password: "", roleId: "", phone: "" },
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      roleId: "",
+      countryCode: DEFAULT_COUNTRY_CODE,
+      phone: "",
+    },
   });
 
   useEffect(() => {
     if (open) {
+      const { countryCode, phone } = splitPhoneValue(staff?.phone);
+
       reset({
         name: staff?.name ?? "",
         email: staff?.email ?? "",
         password: "",
         roleId: staff?.role.id ?? "",
-        phone: staff?.phone ?? "",
+        countryCode,
+        phone,
       });
     }
   }, [open, staff, reset]);
@@ -53,6 +69,8 @@ export const StaffFormModal = ({ open, onClose, staff }: StaffFormModalProps) =>
       return;
     }
 
+    const phone = combinePhoneValue(values.countryCode, values.phone);
+
     if (isEditing && staff) {
       await updateStaff.mutateAsync({
         id: staff.id,
@@ -60,7 +78,7 @@ export const StaffFormModal = ({ open, onClose, staff }: StaffFormModalProps) =>
           name: values.name,
           email: values.email,
           roleId: values.roleId,
-          phone: values.phone || undefined,
+          phone,
         },
       });
     } else {
@@ -69,7 +87,7 @@ export const StaffFormModal = ({ open, onClose, staff }: StaffFormModalProps) =>
         email: values.email,
         password: values.password ?? "",
         roleId: values.roleId,
-        phone: values.phone || undefined,
+        phone,
       });
     }
 
@@ -120,12 +138,25 @@ export const StaffFormModal = ({ open, onClose, staff }: StaffFormModalProps) =>
           ))}
         </Select>
 
-        <TextField
-          label="Phone (optional)"
-          placeholder="9876543210"
-          error={errors.phone?.message}
-          {...register("phone")}
-        />
+        <div className="flex gap-3">
+          <div className="w-24 shrink-0">
+            <TextField
+              label="Country code"
+              placeholder="+91"
+              error={errors.countryCode?.message}
+              {...register("countryCode")}
+            />
+          </div>
+          <div className="flex-1">
+            <TextField
+              label="Phone (optional)"
+              placeholder="9876543210"
+              inputMode="numeric"
+              error={errors.phone?.message}
+              {...register("phone")}
+            />
+          </div>
+        </div>
 
         <div className="mt-2 flex justify-end gap-3">
           <Button
